@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'">
+  <title>Clean Pós Formatação</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/chrome.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/icons-page.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+<body data-accent="mono">
+
+  <!-- Fundo preto animado: constelação de partículas do acento desenhada em canvas -->
+  <div id="ambient" aria-hidden="true">
+    <div class="ambient-aura"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <!-- Splash -->
+  <div id="splash" class="splash pywebview-drag-region" role="status" aria-live="polite">
+    <div class="splash-core">
+      <div class="splash-mark">
+        <div class="splash-logo">
+          <img src="img/icon.png" alt="" draggable="false">
+        </div>
+      </div>
+      <h1 class="splash-name"><b>CLEAN</b><i></i><span>Pós Formatação</span></h1>
+      <div class="splash-load">
+        <div class="splash-bar" id="splash-bar"></div>
+      </div>
+      <div class="splash-status" id="splash-status">Iniciando o painel…</div>
+      <div id="splash-error" class="splash-error is-hidden">
+        <span id="splash-error-text">Não foi possível iniciar.</span>
+        <button class="btn btn-soft btn-sm" id="splash-retry" type="button">Tentar novamente</button>
+      </div>
+    </div>
+    <div class="splash-ver" id="splash-ver">v1.0.0</div>
+  </div>
+
+  <!-- Aplicativo -->
+  <div id="app" class="app is-hidden">
+    <header class="topbar">
+      <div class="tb-brand">
+        <span class="logo-mark" aria-hidden="true">
+          <img src="img/icon.png" alt="" draggable="false">
+        </span>
+        <span class="tb-name">CLEAN</span>
+        <span class="tb-pill">PÓS FORMATAÇÃO</span>
+      </div>
+
+      <div class="tb-drag pywebview-drag-region" id="tb-drag-left" title="Arraste para mover · duplo clique para maximizar"></div>
+
+      <nav class="topnav" id="nav" aria-label="Navegação principal">
+        <span class="nav-glider" id="nav-glider" aria-hidden="true"></span>
+        <button class="topnav-item" data-page="home" type="button">Início</button>
+        <button class="topnav-item" data-page="explore" type="button">Explorar</button>
+        <button class="topnav-item" data-page="icons" type="button" title="Ícones para foto de perfil">Ícones</button>
+        <button class="topnav-item" data-page="improve" type="button">Melhorar</button>
+        <button class="topnav-item" data-page="personalize" type="button">Personalizar</button>
+        <button class="topnav-item topnav-glass" data-page="glass" type="button" title="Windows Glass — deixe o Windows em vidro">Windows Glass</button>
+        <button class="topnav-item" data-page="monitors" type="button">Monitores</button>
+        <button class="topnav-item" data-page="optimize" type="button" title="Otimização Pós Formatação">Otimização</button>
+        <button class="topnav-item" data-page="drivers" type="button">Drivers</button>
+        <button class="topnav-item" data-page="settings" type="button">Ajustes</button>
+      </nav>
+
+      <div class="tb-drag pywebview-drag-region" id="tb-drag-right" title="Arraste para mover · duplo clique para maximizar"></div>
+
+      <div class="tb-right">
+        <button class="icon-btn tb-sound" id="tb-sound" type="button" title="Sons do painel" aria-label="Ligar ou desligar sons"></button>
+        <span class="tb-sep"></span>
+        <button class="win-btn" id="win-min" type="button" title="Minimizar" aria-label="Minimizar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="win-btn" id="win-max" type="button" title="Maximizar" aria-label="Maximizar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/></svg>
+        </button>
+        <button class="win-btn win-close" id="win-close" type="button" title="Fechar" aria-label="Fechar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="page-root" id="page-root"></div>
+    </main>
+  </div>
+
+  <!-- Tela de ativação (chave de uso único) — montada por activation.js -->
+  <div id="activation-root"></div>
+
+  <!-- Soltar arquivos para importar na biblioteca -->
+  <div id="drop-overlay" class="drop-overlay is-hidden" aria-hidden="true">
+    <div class="drop-box">
+      <div class="drop-ico" id="drop-ico"></div>
+      <strong>Solte as imagens para adicionar à biblioteca</strong>
+      <span>Elas serão copiadas para a pasta de dados do painel.</span>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="live-pill" class="live-pill is-hidden" role="status">
+    <span class="spinner"></span>
+    <span id="live-pill-text">Atualização detectada — aplicando…</span>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
