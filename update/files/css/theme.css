@@ -1,0 +1,843 @@
+/* ==========================================================================
+   Tema "Obsidiana" — CSS 3D nas opções, cartões e controles + acabamento
+   fino sobre pages.css (carregado por último no painel).
+   ========================================================================== */
+
+/* Painel 100% fosco: nenhum blur de fundo (repintura barata, visual coerente) */
+*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Entrada de página: véu suave + deslize direcional (GPU, sem blur) --------- */
+.page {
+  --page-dir: 1;
+  /* Entrada leve: so o bloco raiz anima (sem cascata por filho). */
+  animation: page-veil-in .24s cubic-bezier(.2, .8, .2, 1) backwards;
+  transform-origin: 50% 0%;
+}
+.app.is-ready .topbar { animation: topbar-in .7s var(--ease-out) backwards; transform-origin: 50% 0%; }
+.app.is-ready .tb-brand { animation: chrome-item-in .55s var(--ease-out) .18s backwards; }
+.app.is-ready .topnav { animation: chrome-item-in .55s var(--ease-out) .26s backwards; }
+.app.is-ready .tb-right { animation: chrome-item-in .55s var(--ease-out) .34s backwards; }
+
+/* ==========================================================================
+   1) TILT 3D — cartões e opções acompanham o cursor (JS define --rx, --ry,
+   --mx, --my e liga .is-tilting). Sem transform/will-change permanentes:
+   o custo de composição só existe enquanto o cursor está sobre o cartão.
+   ========================================================================== */
+:is(.quick-tile, .hl-card, .lib-card, .metric, .tier-card, .style-pick,
+    .dock-pick, .cur-pick, .tb-style, .q-pick, .accent-swatch, .opt-tile, .stat-tile,
+    .pin-chip, .filter-item, .row-toggle) {
+  --rx: 0deg;
+  --ry: 0deg;
+  --tz: 0px;
+  --sh: 0;
+  --mx: 50%;
+  --my: -40%;
+  transform-style: preserve-3d;
+  transition: transform .42s var(--ease-out), border-color .25s ease, box-shadow .3s ease, background .25s ease, opacity .25s ease;
+}
+:is(.quick-tile, .hl-card, .lib-card, .metric, .tier-card, .style-pick,
+    .dock-pick, .cur-pick, .tb-style, .q-pick, .accent-swatch, .opt-tile, .stat-tile,
+    .pin-chip, .filter-item, .row-toggle).is-tilting {
+  --tz: 10px;
+  --sh: .095;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz));
+  transition: transform .075s linear, border-color .25s ease, box-shadow .3s ease, background .25s ease;
+  will-change: transform;
+  border-color: color-mix(in srgb, var(--accent-2) 42%, transparent);
+  box-shadow: 0 22px 38px -22px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--accent-2) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.lib-card.is-tilting { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); }
+:is(.accent-swatch, .row-toggle, .filter-item).is-tilting { --sh: 0; box-shadow: 0 14px 26px -18px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--accent-2) 26%, transparent); }
+.accent-swatch.is-tilting { --tz: 10px; }
+.row-toggle.is-tilting { --tz: 3px; }
+
+/* Brilho especular: aplicado no fundo dos componentes que têm superfície própria */
+.tier-card,
+.style-pick,
+.dock-pick,
+.cur-pick,
+.tb-style,
+.q-pick,
+.opt-tile,
+.stat-tile,
+.pin-chip {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / var(--sh, 0)), transparent 62%),
+    linear-gradient(180deg, #15151b 0%, #101015 100%);
+}
+/* Cartões com imagem: brilho por cima da arte (galeria Explorar fica de fora:
+   531 cartões sem pseudo-elemento nem preserve-3d) */
+.lib-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / var(--sh, 0)), transparent 62%);
+}
+.lib-card { transform-style: preserve-3d; }
+
+/* ==========================================================================
+   2) OPÇÕES — microinterações 3D: keycaps que saltam, cartões que pulam,
+   moedas de cor que giram, selos que aparecem girando e brilho que varre.
+   ========================================================================== */
+:is(.subtabs, .seg, .type-row, .mon-pills, .filter-list, .tier-grid, .tier-rules,
+    .style-grid, .dock-style-grid, .tb-style-grid, .cur-grid, .q-grid, .pin-grid, .accent-grid) {
+  perspective: 800px;
+}
+:is(.subtab, .seg-btn, .type-chip, .mon-pill, .chip, .filter-item, .tier-card, .style-pick,
+    .dock-pick, .cur-pick, .tb-style, .q-pick, .pin-chip, .accent-swatch, .opt-tile, .stat-tile, .btn) {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* 2.1) Keycaps: abas internas, segmentado, chips e filtros ---------------- */
+:is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip) {
+  position: relative;
+  transition: transform .28s var(--ease-3d), background .22s ease, color .18s ease, border-color .22s ease, box-shadow .25s ease;
+}
+:is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip):hover {
+  transform: translateZ(10px) rotateX(-12deg) scale(1.04);
+}
+:is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip):active {
+  transform: translateZ(2px) translateY(1px) rotateX(0deg) scale(0.96);
+}
+:is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip).active {
+  animation: opt-key-3d .5s var(--ease-3d);
+}
+.subtab.active::after, .seg-btn.active::after {
+  content: "";
+  position: absolute; left: 24%; right: 24%; bottom: 2px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  opacity: 0.8; pointer-events: none;
+}
+button.chip:hover { border-color: var(--line-strong); }
+
+/* 2.2) Cartões de opção: brilho que varre, ícone que pula, pulo 3D ao marcar - */
+:is(.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .opt-tile,
+    .stat-tile, .pin-chip, .hl-card)::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit; z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, 0.17) 46%, rgba(255, 255, 255, 0.03) 53%, transparent 66%);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+:is(.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .opt-tile,
+    .stat-tile, .pin-chip, .hl-card):hover::before { animation: opt-sheen .8s var(--ease-out); }
+:is(.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .pin-chip).active::before {
+  animation: opt-sheen-active .85s var(--ease-out);
+}
+:is(.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .pin-chip).active {
+  animation: opt-card-hop-3d .55s var(--ease-3d);
+}
+:is(.tier-ico, .opt-tile-ico, .st-ico, .sp-thumb, .dp-thumb, .tbs-swatch, .cur-art) {
+  transition: transform .42s var(--ease-3d), background .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.tier-card:hover .tier-ico, .opt-tile:hover .opt-tile-ico, .stat-tile:hover .st-ico,
+.gpu-metrics .metric:hover .st-ico {
+  transform: translateZ(16px) rotateY(-18deg) rotateX(9deg) scale(1.1);
+}
+.style-pick:hover .sp-thumb, .tb-style:hover .tbs-swatch { transform: translateZ(14px) rotateY(-12deg) rotateX(6deg) scale(1.06); }
+.dock-pick:hover .dp-thumb, .cur-pick:hover .cur-art { transform: translateZ(14px) rotateY(-12deg) rotateX(7deg) scale(1.07); }
+.pin-chip:hover svg { transform: rotate(-12deg) scale(1.22); }
+.pin-chip svg { transition: transform .35s var(--ease-spring); }
+.opt-tile:active, .stat-tile:active { transform: scale(0.985); }
+.hl-card:active { transform: scale(0.985); }
+
+/* Selo de selecionado girando em 3D */
+.tier-check, .cur-check {
+  animation: opt-badge-spin-3d .52s var(--ease-3d) both;
+  transform-style: preserve-3d;
+}
+.tier-card.active .tier-ico, .opt-tile:active .opt-tile-ico {
+  animation: opt-icon-bounce .55s var(--ease-3d);
+}
+
+/* 2.3) Abas internas (Personalizar / Downloads / Drivers) ------------------ */
+.subtabs {
+  gap: 3px; padding: 4px; border-radius: 12px;
+  background: #0b0b0f; border: 1px solid var(--line);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.subtab { height: 34px; border-radius: 8px; font-size: 10.8px; font-weight: 650; color: var(--text-3); border: 1px solid transparent; }
+.subtab:hover { color: var(--text-1); background: rgba(255, 255, 255, 0.045); }
+.subtab.active {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 42%, #1a1a22) 0%, color-mix(in srgb, var(--accent) 16%, #131319) 100%);
+  border-color: color-mix(in srgb, var(--accent-2) 52%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 16px -8px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+/* 2.4) Controle segmentado -------------------------------------------------- */
+.seg { background: #0b0b0f; border: 1px solid var(--line); border-radius: 11px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45); }
+.seg-btn { border-radius: 8px; border: 1px solid transparent; }
+.seg-btn:hover { background: rgba(255, 255, 255, 0.045); }
+.seg-btn.active {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 44%, #1a1a22) 0%, color-mix(in srgb, var(--accent) 16%, #131319) 100%);
+  border-color: color-mix(in srgb, var(--accent-2) 50%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 14px -7px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+/* 2.5) Chips / pílulas de filtro (Explorar, Monitores, Downloads) ----------- */
+.type-chip, .mon-pill { border-radius: 9px; height: 32px; background: #14141a; border: 1px solid var(--line); color: var(--text-2); }
+.type-chip:hover, .mon-pill:hover { color: var(--text-1); background: #191920; border-color: var(--line-strong); }
+.type-chip.active, .mon-pill.active, button.chip.active {
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 40%, #1a1a22) 0%, color-mix(in srgb, var(--accent) 15%, #131319) 100%);
+  border-color: color-mix(in srgb, var(--accent-2) 52%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 7px 15px -8px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+button.chip { border-radius: 8px; }
+
+/* 2.6) Filtros laterais do Explorar ---------------------------------------- */
+.filter-item { border-radius: 9px; padding: 7px 9px; border: 1px solid transparent; }
+.filter-item:hover { background: rgba(255, 255, 255, 0.045); }
+.filter-item .f-dot { width: 7px; height: 7px; box-shadow: none; opacity: 0.9; transition: transform .3s var(--ease-spring); }
+.filter-item:hover .f-dot { transform: scale(1.35); }
+.filter-item.active {
+  color: #fff;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, #15151b) 0%, #14141a 100%);
+  border-color: color-mix(in srgb, var(--accent-2) 40%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent-2);
+}
+.filter-item.active .f-count { color: var(--accent-2); }
+.filter-item.fav-filter.active { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, #15151b) 0%, #14141a 100%); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+.filter-tip { background: #111116; border: 1px solid var(--line); }
+
+/* 2.7) Cartões e placas — o brilho especular já vem no background acima ---- */
+.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .opt-tile, .stat-tile, .pin-chip {
+  position: relative;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 20px -18px rgba(0, 0, 0, 0.9);
+}
+.tier-card:hover, .style-pick:hover, .dock-pick:hover, .cur-pick:hover, .tb-style:hover, .q-pick:hover, .opt-tile:hover, .pin-chip:hover {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / var(--sh, 0)), transparent 62%),
+    linear-gradient(180deg, #1a1a21 0%, #121217 100%);
+}
+.tier-card.active, .style-pick.active, .dock-pick.active, .cur-pick.active, .tb-style.active, .q-pick.active, .pin-chip.active {
+  border-color: color-mix(in srgb, var(--accent-2) 60%, transparent);
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / var(--sh, 0)), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 20%, #15151b) 0%, #101015 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 34%, transparent), 0 14px 24px -16px color-mix(in srgb, var(--accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.tier-ico { background: #1b1b22; color: var(--text-2); border: 1px solid var(--line); }
+.tier-card.active .tier-ico { background: var(--grad-accent); color: #fff; border-color: transparent; }
+.tier-check, .cur-check { background: var(--grad-accent); color: #fff; box-shadow: 0 4px 10px -4px var(--accent); }
+.pin-chip { border-radius: 9px; }
+.pin-chip:hover { color: var(--text-1); }
+.pin-chip.active { color: #fff; }
+.pin-chip.active svg { color: var(--accent-2); }
+
+/* 2.8) Moedas de cor (swatches) em 3D --------------------------------------- */
+.accent-grid { gap: 12px; }
+.accent-swatch {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.34), inset 0 -5px 7px rgba(0, 0, 0, 0.38), 0 9px 14px -7px rgba(0, 0, 0, 0.85);
+}
+.accent-swatch:hover { border-color: rgba(255, 255, 255, 0.35); }
+.accent-swatch.active {
+  border-color: #fff;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3), inset 0 -5px 7px rgba(0, 0, 0, 0.35), 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent), 0 10px 16px -8px rgba(0, 0, 0, 0.9);
+  animation: opt-swatch-3d .66s var(--ease-3d);
+}
+.accent-swatch.active::after { border-radius: 50%; }
+.accent-swatch.active::before {
+  content: "";
+  position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent-2) 75%, transparent);
+  pointer-events: none;
+  animation: opt-ring-pulse .55s var(--ease-out) both;
+}
+.accent-swatch.active svg { animation: opt-badge-spin-3d .5s var(--ease-3d) both; }
+.accent-names { gap: 12px; }
+
+/* 2.9) Interruptores e sliders com toque tátil ------------------------------ */
+.switch-track::after {
+  transition: transform .34s var(--ease-spring), width .2s var(--ease-out), background .25s, box-shadow .25s;
+}
+.switch:hover .switch-track::after { box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+.switch:active .switch-track::after { width: 21px; }
+.switch:active input:checked + .switch-track::after { transform: translateX(15px); }
+.switch input:checked + .switch-track { animation: value-flash .5s var(--ease-out); }
+.row-toggle:hover { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent), 0 8px 18px -14px rgba(0, 0, 0, 0.9); }
+input[type="range"].slider::-webkit-slider-thumb { transition: transform .22s var(--ease-spring), box-shadow .22s; }
+input[type="range"].slider:hover::-webkit-slider-thumb { transform: scale(1.18); }
+input[type="range"].slider:active::-webkit-slider-thumb {
+  transform: scale(1.28);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* ==========================================================================
+   3) PÁGINAS — acabamento fino (ícones em tinta + acento, sem arco-íris)
+   ========================================================================== */
+/* Explorar */
+.wp-card { border-radius: 14px; border-color: rgba(255, 255, 255, 0.09); box-shadow: 0 14px 26px -16px rgba(0, 0, 0, 0.85); }
+.wp-card:hover { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); box-shadow: 0 24px 36px -18px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--accent-2) 25%, transparent); }
+.wp-card.selected { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 70%, transparent), 0 20px 34px -16px rgba(0, 0, 0, 0.9); }
+.wp-fav { background: rgba(8, 8, 11, 0.78); border-radius: 9px; }
+.wp-fav.is-fav { background: var(--grad-accent); }
+.wp-badge-use { background: #12382c; color: #7dffd0; border: 1px solid rgba(125, 255, 208, 0.35); box-shadow: none; }
+.wp-badge-sel, .wp-badge-use { border-radius: 7px; }
+.detail-preview { border-radius: 12px; }
+.detail-preview .chip { background: rgba(8, 8, 11, 0.82); border-radius: 7px; }
+.detail-cat { color: var(--accent-2); }
+.search-box .field { background: #0b0b0f; border-radius: 10px; }
+.search-box .field:focus { background: #0d0d12; }
+.tag { border-radius: 6px; background: #14141a; }
+.info-cell { background: #121217; border: 1px solid var(--line); border-radius: 10px; }
+.gallery-bar { margin-bottom: 12px; }
+
+/* Personalizar */
+.pers-controls, .pers-preview-card { padding: 15px; }
+.subtabs, .seg, .tier-rules .section-label { letter-spacing: 0.12em; }
+.slider-val { color: var(--accent-2); background: #17171e; border: 1px solid var(--line); border-radius: 6px; }
+.hint-chip { border-radius: 8px; background: #121217; border: 1px solid var(--line); }
+.style-pick .sp-thumb { border-radius: 8px; }
+.dp-thumb { border-radius: 8px; }
+.cur-art { border-radius: 8px; }
+
+/* Prévia da área de trabalho dentro do painel: sem backdrop-filter (barato) */
+.desktop-dock, .dw { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.desktop-dock[data-style="vidro"] { background: rgba(16, 16, 21, 0.86); }
+.desktop-dock[data-style="simples"] { background: rgba(11, 11, 15, 0.9); }
+.desktop-dock[data-style="bolhas"] { background: rgba(22, 22, 28, 0.86); }
+.desktop-dock[data-style="limpo"] { background: rgba(244, 244, 248, 0.94); }
+.desktop-dock[data-style="faixa"] { background: rgba(10, 10, 13, 0.9); }
+.desktop-dock[data-style="hud"] { background: rgba(7, 7, 10, 0.82); }
+.dw { background: rgba(13, 13, 17, 0.86); }
+.dw[data-style="minimal"] { background: rgba(8, 8, 11, 0.78); }
+.desktop { border-radius: 14px; border-color: rgba(255, 255, 255, 0.09); }
+
+/* Otimização */
+.opt-hero {
+  background:
+    radial-gradient(680px 260px at 94% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 66%),
+    linear-gradient(180deg, #131318 0%, #0d0d11 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.opt-hero-ico {
+  width: 68px; height: 68px; border-radius: 18px;
+  background: linear-gradient(180deg, #1b1b22 0%, #121217 100%);
+  border: 1px solid var(--line-strong);
+  color: var(--accent-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 30px -16px rgba(0, 0, 0, 0.9), 0 0 26px -14px var(--accent);
+}
+.opt-hero-ico::after { display: none; }
+.opt-hero-body h2 { font-size: 23px; font-weight: 760; letter-spacing: -0.03em; }
+.opt-hero > .chip { border-radius: 8px; }
+.opt-tile { border-radius: 15px; padding: 17px 17px 15px; opacity: 1; }
+.opt-tile:hover { border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.opt-tile-ico { background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); border-radius: 11px; }
+.opt-tile h3 { font-size: 14px; }
+.opt-tag { border-radius: 6px; }
+.opt-ready, .tw-foot { background: linear-gradient(180deg, #131318 0%, #0d0d11 100%); border: 1px solid var(--line); border-radius: 15px; }
+.tw-list { padding: 6px; border-radius: 16px; background: linear-gradient(180deg, #121217 0%, #0d0d11 100%); border: 1px solid var(--line); }
+.tw-row { border-radius: 11px; transition: background .2s, border-color .2s, transform .25s var(--ease-out); }
+.tw-row:hover { background: rgba(255, 255, 255, 0.045); border-color: var(--line); transform: translateX(2px); }
+.tw-row.is-on { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tw-group-ico { background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); border-radius: 11px; }
+.tw-ico { background: #17171e; border: 1px solid var(--line); border-radius: 10px; transition: transform .3s var(--ease-3d), background .25s, color .25s, border-color .25s; }
+.tw-row:hover .tw-ico { transform: translateZ(6px) rotateY(-10deg) scale(1.06); }
+.tw-row.is-on .tw-ico { color: var(--accent-2); background: color-mix(in srgb, var(--accent) 16%, #17171e); border-color: color-mix(in srgb, var(--accent) 34%, transparent); }
+.tw-flag { border-radius: 5px; }
+.tw-foot-ico { background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 26%, transparent); border-radius: 10px; }
+
+/* Ajustes */
+.settings-card { padding: 19px 20px; }
+.settings-card-ico { background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); border-radius: 11px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.key-display { background: #0a0a0e; border: 1px solid var(--line); border-radius: 11px; color: var(--accent-2); }
+.callout { background: #111116; border: 1px solid var(--line); border-radius: 11px; }
+.path-row { background: #0e0e12; border: 1px solid var(--line); border-radius: 10px; }
+.live-badge { background: color-mix(in srgb, var(--ok) 8%, #101015); border: 1px solid color-mix(in srgb, var(--ok) 24%, transparent); border-radius: 11px; }
+.about-brand .logo-mark { border-radius: 12px; }
+.tier-rules .row-toggle { background: #111116; }
+
+/* Downloads / biblioteca */
+.lib-card { border-radius: 13px; border-color: rgba(255, 255, 255, 0.09); }
+.lib-card:hover { border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); }
+.lib-detail .detail-preview, .lib-preview { border-radius: 12px; }
+.dl-row { background: #111116; border: 1px solid var(--line); border-radius: 11px; }
+.dl-row:hover { background: #15151b; border-color: var(--line-strong); }
+.dl-ico { background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); border-radius: 10px; }
+.dl-actions .icon-only { border-radius: 8px; }
+
+/* Melhorar */
+.improve-pick, .improve-main { padding: 15px; }
+.ba-wrap, .live-preview, .improve-thumb { border-radius: 12px; }
+.ba-wrap .ba-tag { background: rgba(8, 8, 11, 0.82); border-radius: 7px; }
+.ba-line::after { background: rgba(10, 10, 13, 0.9); }
+.live-preview .live-current { background: rgba(10, 24, 18, 0.88); border-radius: 8px; }
+.q-pick .q-hint { color: var(--accent-2); }
+.q-pick { position: relative; overflow: hidden; }
+.q-pick.active .q-hint { animation: opt-badge-spin-3d .45s var(--ease-3d) both; }
+
+/* Monitores */
+.mon-box { border-radius: 7px; background: #131318; }
+.mon-box.active { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 50%, transparent), 0 10px 20px -10px rgba(0, 0, 0, 0.8); }
+.mon-box-tag, .mon-box-res, .mon-frame-tag, .mon-frame-zoom { background: rgba(8, 8, 11, 0.8); border-radius: 6px; }
+.mon-diagram { background: #0b0b0f; border-radius: 12px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45); }
+.mon-frame { border-radius: 12px; }
+
+/* Drivers + Placa de vídeo */
+.stat-tile { border-radius: 14px; padding: 13px 14px; }
+.stat-tile .st-ico { background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); border-radius: 11px; }
+.stat-tile .st-val { font-size: 18px; }
+.tab-card { padding: 16px 18px; }
+.tab-head-actions .subtab { height: 34px; }
+.gpu-hero { align-items: center; }
+.gpu-art {
+  background: linear-gradient(180deg, #1b1b22 0%, #121217 100%);
+  border: 1px solid var(--line-strong);
+  color: var(--accent-2);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 30px -16px rgba(0, 0, 0, 0.9), 0 0 28px -16px var(--accent);
+}
+.gpu-name { letter-spacing: -0.03em; }
+.gpu-metrics .metric {
+  padding: 11px 12px; border-radius: 12px;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / var(--sh, 0)), transparent 62%), #121217;
+  border: 1px solid var(--line);
+  display: block;
+}
+.gpu-metrics .metric .m-lab { display: block; }
+.gpu-grid .card { border-radius: 16px; }
+.drv-row { background: #111116; border: 1px solid var(--line); border-radius: 11px; }
+.drv-ico { background: #1b1b22; border: 1px solid var(--line); border-radius: 9px; color: var(--accent-2); }
+.drv-problem { background: color-mix(in srgb, var(--warn) 7%, #101015); border-radius: 11px; }
+.drv-good { background: color-mix(in srgb, var(--ok) 7%, #101015); border-radius: 11px; }
+.select-field { background: #0b0b0f; border-radius: 10px; }
+.select-wrap select.field, select.field { background: #0b0b0f; }
+.empty-state { border-radius: 16px; background: rgba(18, 18, 23, 0.5); }
+.empty-state .e-ico { border-radius: 12px; background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line); }
+
+/* Cartões genéricos que ainda usam vidro/blur em páginas.css */
+.filter-card, .detail-card, .improve-pick, .improve-main, .mon-card, .mon-controls, .pers-controls,
+.pers-preview-card, .lib-detail { backdrop-filter: none; }
+
+/* Tabela de chaves / licença em Ajustes */
+.lic-box {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px; border-radius: 12px;
+  background: #0e0e12; border: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+.lic-box + .lic-box { margin-top: 8px; }
+.lic-ico {
+  width: 40px; height: 40px; border-radius: 11px; flex: none;
+  display: grid; place-items: center;
+  background: #1b1b22; color: var(--accent-2); border: 1px solid var(--line);
+  perspective: 300px;
+}
+.lic-box.on .lic-ico { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, #121217); border-color: color-mix(in srgb, var(--ok) 34%, transparent); animation: opt-badge-spin-3d .7s var(--ease-3d) both; }
+.lic-box.off .lic-ico { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, #121217); border-color: color-mix(in srgb, var(--warn) 34%, transparent); }
+.lic-main { flex: 1; min-width: 0; }
+.lic-title { font-size: 13.2px; font-weight: 680; color: var(--text-1); }
+.lic-sub { font-size: 11.6px; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+.lic-key { font-family: var(--font-mono); font-size: 12px; color: var(--accent-2); letter-spacing: 0.04em; margin-top: 6px; word-break: break-all; }
+.lic-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+}
+.lic-chip.on { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent); }
+.lic-chip.off { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+
+/* ==========================================================================
+   4) Menos movimento / PC fraco — desliga 3D, sheen e animações
+   ========================================================================== */
+body.fx-off .page,
+body.fx-off .page > *,
+body.fx-off .home-page,
+body.fx-off .reveal,
+body.fx-off .quick-tile,
+body.fx-off .hl-card,
+body.fx-off .wp-card,
+body.fx-off .lib-card,
+body.fx-off .opt-tile,
+body.fx-off .card,
+body.fx-off :is(.subtab, .seg-btn, .type-chip, .mon-pill, .chip, .filter-item, .tier-card, .style-pick, .dock-pick,
+  .cur-pick, .tb-style, .q-pick, .pin-chip, .accent-swatch, .metric, .stat-tile, .tier-check, .cur-check),
+body.fx-off .lic-ico,
+body.fx-off .live-dot {
+  animation: none !important;
+  transition: none !important;
+}
+body.fx-off :is(.tier-card, .style-pick, .dock-pick, .cur-pick, .tb-style, .q-pick, .opt-tile,
+    .stat-tile, .pin-chip, .hl-card, .subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip)::before {
+  display: none !important;
+}
+body.fx-off :is(.quick-tile, .hl-card, .wp-card, .lib-card, .metric, .tier-card, .style-pick, .dock-pick,
+    .cur-pick, .tb-style, .q-pick, .accent-swatch, .opt-tile, .stat-tile, .pin-chip, .filter-item, .row-toggle).is-tilting {
+  transform: none !important;
+  --sh: 0 !important;
+  box-shadow: none;
+}
+body.fx-off :is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip):hover,
+body.fx-off :is(.subtab, .seg-btn, .type-chip, .mon-pill, .filter-item, button.chip):active { transform: none !important; }
+body.fx-off .accent-swatch.active::before { display: none !important; }
+body.fx-off .stage-ambient { animation: none !important; opacity: 0.34; }
+body.fx-off .btn-primary:hover:not(:disabled),
+body.fx-off .btn-soft:hover:not(:disabled),
+body.fx-off .btn-ghost:hover:not(:disabled) { transform: none; }
+body.fx-off .topnav-item:hover,
+body.fx-off .topnav-item.active { transform: none; }
+body.fx-off .quick-tile:hover .qt-ico,
+body.fx-off .tier-card:hover .tier-ico,
+body.fx-off .opt-tile:hover .opt-tile-ico,
+body.fx-off .stat-tile:hover .st-ico,
+body.fx-off .style-pick:hover .sp-thumb,
+body.fx-off .dock-pick:hover .dp-thumb,
+body.fx-off .cur-pick:hover .cur-art,
+body.fx-off .tb-style:hover .tbs-swatch,
+body.fx-off .pin-chip:hover svg,
+body.fx-off .filter-item:hover .f-dot,
+body.fx-off .tw-row:hover .tw-ico,
+body.fx-off .hl-card:hover .hl-thumb img { transform: none !important; }
+body.fx-off .hl-card:hover .hl-thumb img { transform: none !important; }
+body.fx-off .home-lib-card,
+body.fx-off .hl-panel { transform: none !important; }
+
+body.fx-off .quick-orn i,
+body.fx-off .ht-word,
+body.fx-off .ht-name,
+body.fx-off .hero-bob,
+body.fx-off .hero-orb,
+body.fx-off .hero-card-sheen,
+body.fx-off .hero-dust i,
+body.fx-off .hero-floor,
+body.fx-off .hero-sparks i,
+body.fx-off .quick-tile::before,
+body.fx-off .quick-tile.is-featured::after,
+body.fx-off .app.is-ready .topbar,
+body.fx-off .app.is-ready .tb-brand,
+body.fx-off .app.is-ready .topnav,
+body.fx-off .app.is-ready .tb-right { animation: none !important; }
+body.fx-off .hero-bob { transform: none !important; }
+body.fx-off .hero-fan { transition: none !important; }
+body.fx-off .hero-slot { transition: none !important; }
+body.fx-off .hero-slot .hero-card:hover,
+body.fx-off .hl-card:hover { transform: none !important; }
+body.fx-off .hero-sparks,
+body.fx-off .hero-dust { display: none; }
+
+/* ==========================================================================
+   5) ACENTO BRANCO (padrão) — preto e branco: superfícies claras com tinta
+   escura, sem nenhum detalhe laranja. As demais cores continuam nos Ajustes.
+   ========================================================================== */
+body[data-accent="mono"] .nav-glider {
+  background: linear-gradient(180deg, #2b2b33 0%, #17171d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px -8px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+body[data-accent="mono"] :is(.subtab.active, .seg-btn.active, .type-chip.active, .mon-pill.active, button.chip.active) {
+  color: #0a0a0f;
+  background: linear-gradient(180deg, #ffffff 0%, #cfcfd6 100%);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 7px 15px -8px rgba(255, 255, 255, 0.42);
+}
+body[data-accent="mono"] :is(.tier-check, .cur-check, .tier-card.active .tier-ico, .hl-fav, .hl-open, .wp-badge-sel, .wp-fav.is-fav, .dw-cal-day.today, .drop-ico) {
+  color: #0a0a0f;
+}
+body[data-accent="mono"] .act-lock-core {
+  color: #0b0b10;
+  background: linear-gradient(155deg, #ffffff 0%, #d4d4d8 58%, #a1a1aa 100%);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 28px -12px rgba(255, 255, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -6px 12px rgba(0, 0, 0, 0.18);
+}
+body[data-accent="mono"] .accent-swatch.sw-mono { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -6px 8px rgba(0, 0, 0, 0.35), 0 9px 14px -7px rgba(0, 0, 0, 0.85); }
+
+/* ==========================================================================
+   6) DRIVERS & PLACA DE VÍDEO — 3D/vidro, ajustes de tema e fx-off
+   ========================================================================== */
+
+/* Otimização: sem o traço "—" antes do eyebrow (pedido do usuário) */
+.tw-page .page-eyebrow::before { display: none; }
+.tw-page .page-eyebrow { margin-left: 1px; }
+
+/* Entrada do hero e dos cards em 3D (GPU e central de drivers) */
+.drv-hero-text { transform-style: preserve-3d; }
+.drv-hero-orb { transform-style: preserve-3d; }
+.drv-hero-emblem { transform-style: preserve-3d; }
+.drv-hero-badge .chip { backdrop-filter: blur(6px); }
+.drv-job-head .drv-log-btn { margin-left: auto; }
+.drv-progress i { will-change: width; }
+
+/* Placa de vídeo: arte 3D com halo do fabricante */
+.gpu-hero { position: relative; overflow: hidden; }
+.gpu-hero::after {
+  content: ""; position: absolute; right: -90px; top: -100px; width: 260px; height: 260px; border-radius: 50%;
+  pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--vc, var(--accent)) 24%, transparent), transparent 68%);
+}
+.gpu-hero .gpu-art { position: relative; animation: gpu-art-bob 5.2s ease-in-out infinite; transform-style: preserve-3d; }
+.gpu-hero .gpu-art::after {
+  content: ""; position: absolute; inset: -12px; border-radius: 28px; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--vc, var(--accent)) 60%, transparent), transparent 70%);
+  filter: blur(13px); opacity: 0.6; animation: gpu-glow-breathe 4.6s ease-in-out infinite;
+}
+.gpu-driver-card.v-other .gpu-vendor-chip, .gpu-panel-card.v-other .gpu-vendor-chip { --vc: var(--accent); --vc2: var(--accent-2); }
+.gpu-vendor-chip { backdrop-filter: blur(8px); }
+.gpu-ver-num { text-shadow: 0 0 26px color-mix(in srgb, var(--vc, var(--accent)) 35%, transparent); }
+.gpu-panel-ico:hover { transform: translateY(-1px); }
+
+/* Padrão preto e branco (mono): realces neutros, sem cor de fabricante nos chips */
+body[data-accent="mono"] .drv-hero-emblem { color: #ffffff; }
+body[data-accent="mono"] .gpu-vendor-chip { color: var(--text-1); }
+
+/* --------------------------------------------------------------------------
+   Menos movimento / PC fraco: desliga tudo que é decorativo/anima nos novos
+   blocos (o resto do painel já é coberto nas seções 4 e base.css).
+   -------------------------------------------------------------------------- */
+body.fx-off .drv-hero::before,
+body.reduced-motion .drv-hero::before,
+body.fx-off .drv-orb-ring,
+body.reduced-motion .drv-orb-ring,
+body.fx-off .drv-orb-glow,
+body.reduced-motion .drv-orb-glow,
+body.fx-off .drv-hero-emblem,
+body.reduced-motion .drv-hero-emblem,
+body.fx-off .gpu-hero .gpu-art,
+body.reduced-motion .gpu-hero .gpu-art,
+body.fx-off .gpu-hero .gpu-art::after,
+body.reduced-motion .gpu-hero .gpu-art::after,
+body.fx-off .drv-progress.is-live i::after,
+body.reduced-motion .drv-progress.is-live i::after {
+  animation: none !important;
+}
+body.fx-off .drv-hero::before,
+body.reduced-motion .drv-hero::before,
+body.fx-off .drv-orb-ring,
+body.reduced-motion .drv-orb-ring,
+body.fx-off .drv-orb-glow,
+body.reduced-motion .drv-orb-glow,
+body.fx-off .gpu-hero::after,
+body.reduced-motion .gpu-hero::after,
+body.fx-off .gpu-hero .gpu-art::after,
+body.reduced-motion .gpu-hero .gpu-art::after,
+body.fx-off .drv-progress.is-live i::after,
+body.reduced-motion .drv-progress.is-live i::after {
+  display: none !important;
+}
+body.fx-off .drv-hero,
+body.reduced-motion .drv-hero { perspective: none; }
+body.fx-off .drv-hero-orb,
+body.reduced-motion .drv-hero-orb { perspective: none; transform-style: flat; }
+body.fx-off .drv-hero-emblem,
+body.reduced-motion .drv-hero-emblem,
+body.fx-off .gpu-hero .gpu-art,
+body.reduced-motion .gpu-hero .gpu-art { transform: none !important; transform-style: flat; }
+body.fx-off .drv-sum-tile,
+body.fx-off .drv-cat,
+body.fx-off .drv-job,
+body.fx-off .drv-cats,
+body.fx-off .drv-attn,
+body.fx-off .drv-wu,
+body.fx-off .drv-clean,
+body.fx-off .drv-clean-result,
+body.fx-off .drv-good-big,
+body.fx-off .gpu-driver-card,
+body.fx-off .gpu-panel-card,
+body.reduced-motion .drv-sum-tile,
+body.reduced-motion .drv-cat,
+body.reduced-motion .drv-job,
+body.reduced-motion .drv-cats,
+body.reduced-motion .drv-attn,
+body.reduced-motion .drv-wu,
+body.reduced-motion .drv-clean,
+body.reduced-motion .drv-clean-result,
+body.reduced-motion .drv-good-big,
+body.reduced-motion .gpu-driver-card,
+body.reduced-motion .gpu-panel-card {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+body.fx-off .drv-cat:hover,
+body.fx-off .drv-sum-tile:hover,
+body.fx-off .gpu-panel-item:hover,
+body.fx-off .drv-pkg-row:hover,
+body.reduced-motion .drv-cat:hover,
+body.reduced-motion .drv-sum-tile:hover,
+body.reduced-motion .gpu-panel-item:hover,
+body.reduced-motion .drv-pkg-row:hover { transform: none !important; }
+body.fx-off .drv-progress i,
+body.reduced-motion .drv-progress i { transition: none !important; }
+body.fx-off .drv-hero-badge .chip,
+body.fx-off .gpu-vendor-chip,
+body.reduced-motion .drv-hero-badge .chip,
+body.reduced-motion .gpu-vendor-chip { backdrop-filter: none !important; }
+body.fx-off .gpu-hero .gpu-art,
+body.fx-off .gpu-panel-ico,
+body.reduced-motion .gpu-hero .gpu-art,
+body.reduced-motion .gpu-panel-ico { transition: none !important; box-shadow: var(--shadow-2); }
+
+/* ==========================================================================
+   7) INÍCIO · ACESSO RÁPIDO — brilho discreto, mono escuro e fx-off/reduced
+   ========================================================================== */
+/* Brilho que segue o cursor mais discreto (sem “mancha” branca no cartão) */
+.quick-tile.is-tilting { --sh: 0.06; }
+.quick-tile.is-featured.is-tilting { --sh: 0.07; }
+.quick-tile:active .qt-ico { transform: translateZ(6px) scale(0.96); }
+
+/* Preto e branco: superfícies seguem escuras — nada de blocos cinza/brancos */
+body[data-accent="mono"] .quick-tile.is-featured { border-color: rgba(255, 255, 255, 0.14); }
+body[data-accent="mono"] .quick-tile:hover { border-color: rgba(255, 255, 255, 0.3); }
+body[data-accent="mono"] .quick-tile.is-featured:hover { border-color: rgba(255, 255, 255, 0.42); }
+body[data-accent="mono"] .quick-tile.is-featured .qt-ico { background: linear-gradient(155deg, #30303a 0%, #17171d 72%); }
+body[data-accent="mono"] .qt-arrow,
+body[data-accent="mono"] .quick-tile.is-featured .qt-arrow { color: var(--text-2); }
+body[data-accent="mono"] .quick-tile:hover .qt-arrow,
+body[data-accent="mono"] .quick-tile.is-tilting .qt-arrow,
+body[data-accent="mono"] .quick-tile.is-featured:hover .qt-arrow { color: #fff; background: #23232c; border-color: rgba(255, 255, 255, 0.34); }
+
+/* Menos movimento / PC fraco */
+body.fx-off .quick-panel::before,
+body.reduced-motion .quick-panel::before,
+body.fx-off .quick-title-badge,
+body.reduced-motion .quick-title-badge,
+body.fx-off .quick-orn i,
+body.reduced-motion .quick-orn i,
+body.fx-off .quick-beam,
+body.reduced-motion .quick-beam,
+body.fx-off .quick-tile,
+body.reduced-motion .quick-tile,
+body.fx-off .qt-aura,
+body.reduced-motion .qt-aura,
+body.fx-off .qt-orb,
+body.reduced-motion .qt-orb,
+body.fx-off .qt-ring,
+body.reduced-motion .qt-ring,
+body.fx-off .qt-spark,
+body.reduced-motion .qt-spark {
+  animation: none !important;
+}
+body.fx-off .quick-tile::before,
+body.reduced-motion .quick-tile::before,
+body.fx-off .qt-aura,
+body.reduced-motion .qt-aura,
+body.fx-off .qt-orb,
+body.reduced-motion .qt-orb,
+body.fx-off .qt-spark,
+body.reduced-motion .qt-spark {
+  display: none !important;
+}
+body.fx-off .qt-ring,
+body.reduced-motion .qt-ring { opacity: 0.3; }
+body.fx-off .quick-panel::before,
+body.reduced-motion .quick-panel::before { opacity: 0.6; transform: none; }
+body.fx-off .quick-tile,
+body.reduced-motion .quick-tile { opacity: 1 !important; transform: none !important; transition: none !important; }
+body.fx-off .quick-tile:hover .qt-ico,
+body.fx-off .quick-tile:hover .qt-arrow,
+body.fx-off .quick-tile:active .qt-ico,
+body.fx-off .quick-tile:active,
+body.reduced-motion .quick-tile:hover .qt-ico,
+body.reduced-motion .quick-tile:hover .qt-arrow,
+body.reduced-motion .quick-tile:active .qt-ico,
+body.reduced-motion .quick-tile:active { transform: none !important; }
+body.fx-off .quick-tile:hover::after,
+body.reduced-motion .quick-tile:hover::after { transform: scaleX(1); }
+
+/* Home · título 3D "+500 wallpapers": estático (sem giro/brilho) quando o
+   movimento está reduzido, mantendo a extrusão e a sombra paradas. */
+body.fx-off .hc-lift,
+body.reduced-motion .hc-lift {
+  animation: none !important;
+  transform: rotateX(7deg) rotateY(11deg) rotateZ(-0.9deg) !important;
+  transition: none !important;
+}
+body.fx-off .hc-face,
+body.reduced-motion .hc-face {
+  animation: none !important;
+  background-position: 50% 50% !important;
+}
+body.fx-off .hc-face::before,
+body.reduced-motion .hc-face::before,
+body.fx-off .hc-face::after,
+body.reduced-motion .hc-face::after { animation: none !important; opacity: 0 !important; }
+body.fx-off .hc-floor,
+body.reduced-motion .hc-floor,
+body.fx-off .hc-scene::before,
+body.reduced-motion .hc-scene::before {
+  animation: none !important;
+  transform: none !important;
+}
+body.fx-off .hc-scene::before,
+body.reduced-motion .hc-scene::before { opacity: 0.55; }
+
+/* ==========================================================================
+   8) FLUIDEZ PADRAO (todos os PCs): o que rodava infinitamente em segundo
+   plano vira estatico; entradas, hovers, cliques e o tilt 3D continuam.
+   ========================================================================== */
+.hero-dust, .hero-sparks, .qt-spark { display: none !important; }
+.hc-scene::before,
+.hc-floor,
+.hc-lift,
+.hc-face,
+.hc-face::before,
+.hc-face::after,
+.hero-orb,
+.hero-floor,
+.hero-bob,
+.hero-card-sheen,
+.quick-panel::before,
+.quick-title-badge,
+.quick-beam,
+.quick-tile.is-featured::before,
+.quick-tile.is-featured .qt-aura,
+.qt-orb,
+.qt-ring,
+.drv-hero::before,
+.drv-orb-glow,
+.drv-orb-ring,
+.drv-hero-emblem,
+.gpu-hero .gpu-art,
+.gpu-hero .gpu-art::after,
+.drv-progress.is-live i::after,
+.quick-orn i,
+.hero-headline .hc-face,
+.quick-tile .qt-aura {
+  animation: none !important;
+}
+.hc-face::before, .hc-face::after { opacity: 0 !important; }
+.ht-name {
+  animation: hero-word-in .55s var(--ease-3d) backwards !important;
+  animation-delay: calc(60ms + var(--w, 0) * 55ms) !important;
+}
+.quick-panel::before, .quick-tile.is-featured .qt-aura { opacity: 0.42; }
+.quick-tile.is-featured:hover .qt-aura, .quick-tile.is-featured.is-tilting .qt-aura { opacity: 0.62; }
+.qt-ring { opacity: 0.42; }
+.hero-dust, .hero-sparks { contain: strict; }
+
+/* Grades grandes: o navegador pula layout/pintura do que esta fora da tela. */
+.lib-card {
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px 94px;
+}
+.ic-card {
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 196px 230px;
+}
+/* Foco/scroll: nada de transicoes longas em imagens de cartao. */
+.lib-card img, .ic-img { transition-duration: .28s; }
+
+/* Windows Glass: brilhos/aneis decorativos ficam estaticos; o 3D do mouse e
+   os botoes continuam respondendo na hora. */
+.glass-hero-bloom, .glass-hero-glow, .gt-row, .gt-row-b,
+.glass-cta-aura i, .gcta-aurora, .gcta-border, .gcta-sheen::before,
+.gcta-sparks i, .gcta-ico, .gcta-ico-ring, .gcta-ico-glow, .gcta-ico-glyph,
+.gcta-letters .gl-ch, .gcta-sub-dot, .gcta-arrow::before, .gcta-arrow-ico,
+.glass-cta-revert .gcta-border, .gb-bloom, .gb-beam, .gb-halo, .gb-ring,
+.gb-prism, .gb-prism-shine, .gb-prism-glyph, .gb-orbit,
+.g3d-glow i, .g3d-stage, .g3d-card.is-active, .g3d-card.is-active .gp-art img,
+.g3d-card.is-active .gp-sheen {
+  animation: none !important;
+}
