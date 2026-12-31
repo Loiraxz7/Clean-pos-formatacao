@@ -1,0 +1,40 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050506;
+}
+#live-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  background: #050506;
+}
+/* Dois <video> alternados: um toca enquanto o outro já está no começo, e a troca
+   no fim do loop vira um cruzamento suave (sem piscar nem "reiniciar" o vídeo). */
+#live-video,
+#live-video-b {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  object-fit: cover;
+  object-position: center center;
+  background: #050506;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  transform: translateZ(0);
+}
+body.is-video #live-canvas {
+  display: none;
+}
+body.is-video #live-video,
+body.is-video #live-video-b {
+  display: block;
+}
