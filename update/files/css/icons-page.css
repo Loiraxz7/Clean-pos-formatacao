@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Aba Ícones — galeria estilo Pinterest (fotos de perfil em alta resolução)
+   ========================================================================== */
+
+.icons-page .page-head { align-items: flex-end; }
+.icons-page .page-title .grad {
+  background: linear-gradient(100deg, var(--accent-2), var(--accent-3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.ic-toolbar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px;
+}
+.ic-toolbar .ic-search { flex: 0 1 400px; max-width: 400px; min-width: 0; }
+.ic-toolbar .gallery-count { margin-left: auto; white-space: nowrap; }
+
+.ic-cats {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 16px;
+}
+.ic-cats .type-chip { display: inline-flex; align-items: center; gap: 6px; }
+.ic-cat-n {
+  font-size: 10px; font-weight: 700; line-height: 1;
+  padding: 2px 5px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-3);
+}
+.type-chip.active .ic-cat-n {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* Grade masonry (Pinterest) ------------------------------------------------- */
+.ic-grid {
+  column-width: 196px;
+  column-gap: 14px;
+}
+.ic-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #121217;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 14px 26px -18px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  outline: none;
+  transform: translateZ(0);
+  transition: border-color .2s ease, box-shadow .24s ease, transform .24s var(--ease-out);
+  animation: ic-card-in .42s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+.ic-card:nth-child(n+13) { animation: none; }
+.ic-card[hidden] { display: none; }
+.ic-card:hover {
+  border-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  box-shadow: 0 24px 36px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--accent-2) 25%, transparent);
+  transform: translateY(-2px);
+}
+.ic-card:active { transform: translateY(0) scale(0.988); }
+.ic-card:focus-visible {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 65%, transparent), 0 20px 34px -18px rgba(0, 0, 0, 0.9);
+}
+
+.ic-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #15151c;
+  transition: transform .5s var(--ease-out), filter .3s ease;
+  pointer-events: none;
+  user-select: none;
+}
+.ic-card:hover .ic-img { transform: scale(1.035); }
+
+/* Os cards mostram só a foto: sem nome, sem legenda e sem gradiente escuro. */
+.ic-card { background: #15151c; }
+
+.ic-dl {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 11px;
+  display: grid; place-items: center;
+  color: #fff;
+  background: rgba(10, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.94);
+  transition: opacity .18s ease, transform .22s var(--ease-out), background .18s ease, border-color .18s ease;
+  cursor: pointer;
+}
+.ic-card:hover .ic-dl,
+.ic-card:focus-within .ic-dl,
+.ic-dl.is-busy,
+.ic-dl.is-done { opacity: 1; transform: translateY(0) scale(1); }
+.ic-dl:hover {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  border-color: color-mix(in srgb, var(--accent-2) 64%, transparent);
+  transform: translateY(0) scale(1.05);
+}
+.ic-dl:active { transform: scale(0.95); }
+.ic-dl.is-busy { pointer-events: none; opacity: .75; }
+.ic-dl.is-busy svg { animation: ic-spin .8s linear infinite; }
+.ic-dl.is-done {
+  background: color-mix(in srgb, var(--ok) 78%, #000);
+  border-color: color-mix(in srgb, var(--ok) 65%, transparent);
+  color: #fff;
+}
+@media (hover: none) {
+  .ic-dl { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ic-loading {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 340px;
+  color: var(--text-3); font-size: 13px; font-weight: 500;
+}
+
+.icons-page .empty-state { margin-top: 6px; }
+
+/* Modal de detalhes --------------------------------------------------------- */
+.ic-modal {
+  position: fixed; inset: 0; z-index: 160;
+  display: flex; align-items: center; justify-content: center;
+  padding: 26px;
+}
+.ic-modal.is-hidden { display: none; }
+.ic-modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(3, 3, 7, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: ic-fade .22s ease both;
+}
+.ic-modal-panel {
+  position: relative;
+  width: min(1060px, 100%);
+  max-height: min(88vh, 840px);
+  display: flex;
+  background: #0f0f14;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 46px 110px -34px rgba(0, 0, 0, 0.96), 0 0 0 1px rgba(0, 0, 0, 0.6);
+  animation: ic-modal-in .28s var(--ease-out) both;
+}
+.ic-modal-media {
+  position: relative;
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 22px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    #09090d;
+}
+.ic-modal-media img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(min(88vh, 840px) - 44px);
+  width: auto; height: auto;
+  border-radius: 16px;
+  object-fit: contain;
+  box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transition: opacity .22s ease;
+  user-select: none;
+}
+.ic-modal-media img.is-loaded { opacity: 1; }
+
+.ic-modal-nav {
+  position: absolute; top: 50%; z-index: 3;
+  width: 40px; height: 40px; border-radius: 13px;
+  display: grid; place-items: center;
+  color: #fff;
+  background: rgba(10, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translateY(-50%);
+  transition: background .18s ease, transform .2s var(--ease-out), opacity .18s ease;
+  cursor: pointer;
+}
+.ic-modal-nav:hover { background: color-mix(in srgb, var(--accent) 82%, #000); transform: translateY(-50%) scale(1.06); }
+.ic-modal-nav:active { transform: translateY(-50%) scale(0.95); }
+.ic-modal-nav.is-hidden { display: none; }
+.ic-modal-prev { left: 12px; }
+.ic-modal-next { right: 12px; }
+
+.ic-modal-info {
+  flex: 0 0 336px;
+  display: flex; flex-direction: column;
+  padding: 26px 22px 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #111117 0%, #0d0d12 100%);
+}
+.ic-modal-x {
+  position: absolute; top: 14px; right: 14px; z-index: 4;
+  width: 36px; height: 36px; border-radius: 11px;
+  display: grid; place-items: center;
+  color: var(--text-1);
+  background: rgba(10, 10, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background .18s ease, transform .2s var(--ease-out), color .18s ease;
+  cursor: pointer;
+}
+.ic-modal-x:hover { background: color-mix(in srgb, var(--err) 72%, #000); transform: scale(1.05); }
+.ic-modal-x:active { transform: scale(0.95); }
+
+.ic-modal-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding-right: 42px;
+  min-height: 24px;
+}
+.ic-modal-tags .chip {
+  height: 24px; padding: 0 9px; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.ic-modal-title {
+  margin-top: 10px;
+  padding-right: 36px;
+  font-size: 23px; font-weight: 760; letter-spacing: -0.03em; line-height: 1.15;
+  color: var(--text-1);
+}
+.ic-modal-desc {
+  margin-top: 8px;
+  font-size: 12.5px; line-height: 1.55; color: var(--text-2);
+}
+.ic-modal-tags-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 12px;
+}
+.ic-modal-tags-list span {
+  font-size: 10.5px; font-weight: 600; color: var(--text-3);
+  padding: 3px 8px; border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--line);
+}
+.ic-modal-actions { margin-top: 16px; }
+.ic-modal-actions .btn-primary.is-done {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 86%, #fff 4%), color-mix(in srgb, var(--ok) 82%, #000));
+  border-color: color-mix(in srgb, var(--ok) 60%, transparent);
+}
+.ic-modal-actions .btn-primary.is-loading { pointer-events: none; opacity: .9; }
+.ic-modal-note {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin-top: auto; padding-top: 14px;
+  font-size: 11px; line-height: 1.45; color: var(--text-4);
+}
+.ic-modal-note svg { flex: none; margin-top: 1px; color: var(--text-3); }
+.ic-modal-note b { color: var(--text-2); font-weight: 650; }
+
+.ic-modal-open .main { overflow-y: hidden; }
+
+@media (max-width: 1000px) {
+  .ic-modal { padding: 16px; }
+  .ic-modal-panel { flex-direction: column; max-height: 92vh; }
+  .ic-modal-media {
+    flex: 0 0 auto;
+    min-height: 220px; max-height: 46vh;
+    padding: 14px;
+  }
+  .ic-modal-media img { max-height: calc(46vh - 28px); }
+  .ic-modal-info {
+    flex: 0 0 auto;
+    border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 18px 16px;
+  }
+  .ic-modal-note { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-card, .ic-modal-panel, .ic-modal-backdrop { animation: none !important; }
+  .ic-card, .ic-img, .ic-dl, .ic-modal-nav { transition: none !important; }
+}
+body.fx-off .ic-card,
+body.reduced-motion .ic-card { animation: none !important; }
+body.fx-off .ic-card:hover,
+body.reduced-motion .ic-card:hover { transform: none; }
+body.fx-off .ic-card:hover .ic-img,
+body.reduced-motion .ic-card:hover .ic-img { transform: none; }
+body.fx-off .ic-modal-panel,
+body.fx-off .ic-modal-backdrop,
+body.reduced-motion .ic-modal-panel,
+body.reduced-motion .ic-modal-backdrop { animation: none !important; }
+
+@keyframes ic-card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ic-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ic-modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ic-spin {
+  to { transform: rotate(360deg); }
+}
