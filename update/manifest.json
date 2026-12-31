@@ -1,0 +1,157 @@
+{
+  "version": "2026.12.30-2148",
+  "min_app": "1.0.0",
+  "notes": "Atualizacao da interface do Clean Pos Formacao.",
+  "released_at": "2026-12-30T21:48:30",
+  "base_url": "https://raw.githubusercontent.com/Loiraxz7/Clean-pos-formatacao/main/update/files/",
+  "files": {
+    "css/animations.css": {
+      "sha256": "6eb6b7e8a36f9ae1e9d5bbd8f77be8ea4ad7c4e164ade0b21efe471cb7191cc7",
+      "size": 20260
+    },
+    "css/base.css": {
+      "sha256": "e4ac89e41c1fa2e7d1d97675bb2bd3cc977b95b7513be61b2fd16318485420a6",
+      "size": 15929
+    },
+    "css/chrome.css": {
+      "sha256": "69c483653530abec464f4cda0b0b9a3554692a587e0f3ea81cd11000bde0e7f6",
+      "size": 45332
+    },
+    "css/glass.css": {
+      "sha256": "57f8d881359dc9d3364ad0435b37781cf331a14d48617f696ef32415d4786c85",
+      "size": 60082
+    },
+    "css/icons-page.css": {
+      "sha256": "9325fefe22dba323cfa5d0a5f4eb4500a862db7ca11ffb4efe36a09cd1fa77cc",
+      "size": 10344
+    },
+    "css/live.css": {
+      "sha256": "4578ed5272e9633e0febd138179870d59d13f5a52c29e9cd05af7b72f4b8e0df",
+      "size": 813
+    },
+    "css/overlay.css": {
+      "sha256": "61f335e0bdd04c0c2ca64796108bcb427b95a86eb34c4422a8748e7b2481d596",
+      "size": 29886
+    },
+    "css/pages.css": {
+      "sha256": "53ae12eb35f6a65581bd77937159871586fade8ee0e88c69f2b9830ff05f8bcd",
+      "size": 168040
+    },
+    "css/theme.css": {
+      "sha256": "d8dbfddffc9e777951b37adc18f90778c6bdee965cdc00ebed269157f1e6ce24",
+      "size": 43346
+    },
+    "desktop.html": {
+      "sha256": "1df18041a1ae22f53499d669f10b5aeb2479d44d71637b72ece99c860956b0c7",
+      "size": 658
+    },
+    "index.html": {
+      "sha256": "9cba5e6d778afe9636cce7f9234e11d63b19b5cb230aca63d699b06fa684a571",
+      "size": 5873
+    },
+    "js/activation.js": {
+      "sha256": "0559e1d27e2030b06913cfef4b461481b5d7e42e43d5d50976936f63bb6616db",
+      "size": 21716
+    },
+    "js/api.js": {
+      "sha256": "4180b3001b33d369bd2581e7ccda3ca7d75933b368d7e311b8eae3ebb24d518b",
+      "size": 1818
+    },
+    "js/app.js": {
+      "sha256": "a4f720ab8c4067e03ae7492855af61830fef3cd6661cf7a9ad97319bb02da5c6",
+      "size": 37603
+    },
+    "js/appicons.js": {
+      "sha256": "a2df7c291872b1dc51ece1c2b7d5679689a08652a00ff91cfae062e3b1dfc845",
+      "size": 2326
+    },
+    "js/desktop.js": {
+      "sha256": "b00c930cd27707842af5e4186c1969f93c8d00201e8bd6a68898b95b5cc1fa6b",
+      "size": 44393
+    },
+    "js/icons.js": {
+      "sha256": "953c2790b4ac5fbc996b6e8c2feeb3e051c49a2008fd524c704dcd34c1bfee5f",
+      "size": 10778
+    },
+    "js/live.js": {
+      "sha256": "82444ab5dd155d700eae9ba319f66e3f4fe0d413799d023c83a3822595328e3c",
+      "size": 1684
+    },
+    "js/livewall.js": {
+      "sha256": "15edffbc44ccc3104acfcf6f4dbac73e341a9a79c113a26e08fa59d38b361e22",
+      "size": 32845
+    },
+    "js/overlay.js": {
+      "sha256": "f78aa94def57cd63a547a538fb1ef8fde41b7ded1a5a08006848de06df68f51f",
+      "size": 15731
+    },
+    "js/pages/drivers.js": {
+      "sha256": "f236becc73b6630e8f0faeb88a2db6575e81c232b082fbd7db32edd7e0b36ffc",
+      "size": 59977
+    },
+    "js/pages/explore.js": {
+      "sha256": "89b17497bf19edcb860aec0f8b5ffad04038288439b327fe313ed1547d37d2ed",
+      "size": 22524
+    },
+    "js/pages/glass.js": {
+      "sha256": "ab865802393fc013b3bee98fcd5229442075798431b44c8c183fd4e5556e299d",
+      "size": 34002
+    },
+    "js/pages/gpu.js": {
+      "sha256": "87c427b7e8a37877960d4475504f620780f5abb521b4179094c4b250435dab02",
+      "size": 48488
+    },
+    "js/pages/home.js": {
+      "sha256": "88774c81fa9cccf74c8a50d3329b7757061c4d27fa5c50843d6cecc5caba27f9",
+      "size": 19764
+    },
+    "js/pages/icons.js": {
+      "sha256": "823f5e6550efed8cd9d0bb8cf1bc6615285ddac75b041551fdb05ff53e02d7aa",
+      "size": 20157
+    },
+    "js/pages/improve.js": {
+      "sha256": "5e295cf1edd9dd35b0d7a104148e1141f8a9d4dbe23b3f7cfa7732ef31747479",
+      "size": 20330
+    },
+    "js/pages/monitors.js": {
+      "sha256": "6a45f3176de835d7f9fe07bcecee2fb028ee0d5603674c7d7b4bb985380d01d1",
+      "size": 16800
+    },
+    "js/pages/optimize.js": {
+      "sha256": "b8d6cb4f02362f13d265690e144e8116ca6c8173cc55d12f98509eb31c52f82a",
+      "size": 10480
+    },
+    "js/pages/personalize.js": {
+      "sha256": "4bd9006d0c36e6c3204e6a86a3e7e34e51d4f6168cc5ee31adf8acd19b625373",
+      "size": 56921
+    },
+    "js/pages/settings.js": {
+      "sha256": "49ed86846503ff6d7a9324cd28fd393c469d1f2b467e2bb07ca17f7ef8c9a690",
+      "size": 23580
+    },
+    "js/sfx.js": {
+      "sha256": "fe1919bc1a4ed72ee1f97da6a576fa0a7a3a2e730809477dca05a4d74a9ce085",
+      "size": 20126
+    },
+    "js/startmenu.js": {
+      "sha256": "424bbaf22aede2a147f09f9a1f8a980c6369232006e79b409ac22036ceb1f8c5",
+      "size": 18159
+    },
+    "js/store.js": {
+      "sha256": "61284f51d8058b09f2858c80c2638bf2521644ff6cf7ea14b2a2f11c3d937213",
+      "size": 5391
+    },
+    "js/ui.js": {
+      "sha256": "9047c855879860a1c97f03e761a172ac8afb81f68e12144bb782336af610b6d2",
+      "size": 4646
+    },
+    "js/winicons.js": {
+      "sha256": "9ba5d2dbd789528e76cc14b7b8117cebf77e37470205991f6ab3ccbba8c7b09e",
+      "size": 16993
+    },
+    "live.html": {
+      "sha256": "d281314bf6325bf8fcb601e2642a1b4482d17342a4144ad638c43dbedd37787c",
+      "size": 926
+    }
+  }
+}
