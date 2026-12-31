@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.31-1423",
+  "version": "2026.12.31-1441",
   "min_app": "1.0.0",
   "notes": "Ajustes: cartao de atualizacoes removido do painel; atualizacao automatica continua ativa.",
-  "released_at": "2026-12-31T14:23:15",
+  "released_at": "2026-12-31T14:41:12",
   "base_url": "https://raw.githubusercontent.com/Loiraxz7/Clean-pos-formatacao/main/update/files/",
   "files": {
     "css/animations.css": {
@@ -126,8 +126,8 @@
       "size": 56921
     },
     "js/pages/settings.js": {
-      "sha256": "49ed86846503ff6d7a9324cd28fd393c469d1f2b467e2bb07ca17f7ef8c9a690",
-      "size": 23580
+      "sha256": "a1dced05ccb2cf4c83d7a647c1e03f122880173a9a2ef0905ae63146260d658f",
+      "size": 13891
     },
     "js/sfx.js": {
       "sha256": "fe1919bc1a4ed72ee1f97da6a576fa0a7a3a2e730809477dca05a4d74a9ce085",
