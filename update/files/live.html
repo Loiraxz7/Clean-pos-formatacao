@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'">
+  <title>Clean Live Wallpaper</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/live.css">
+</head>
+<body>
+  <canvas id="live-canvas" aria-hidden="true"></canvas>
+  <video id="live-video" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+  <video id="live-video-b" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+  <script type="module" src="js/livewall.js"></script>
+</body>
+</html>
