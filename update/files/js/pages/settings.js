@@ -29,16 +29,6 @@ function toggleRow(path, title, sub, checked) {
   </label>`;
 }
 
-let updateTimer = 0;
-let updateReloading = false;
-
-function fmtMb(bytes) {
-  const n = Number(bytes) || 0;
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 export function renderSettings(root) {
   const app = store.app || {};
   const s = store.state;
@@ -51,36 +41,6 @@ export function renderSettings(root) {
   const licOn = !!lic.activated;
   const licWhen = lic.activated_at ? formatDateBR(lic.activated_at) : '';
   const licKey = lic.key_masked || (lic.key_id ? `#${lic.key_id}` : '');
-  const updateCard = `
-        <section class="card settings-card settings-wide" id="set-update-card">
-          <div class="settings-card-head">
-            <span class="settings-card-ico">${icon('refresh', 19)}</span>
-            <div><h3>Atualizações automáticas</h3><p>Melhorias, abas, ajustes e wallpapers novos sem baixar outro instalador</p></div>
-            <span class="chip accent" id="upd-chip">${icon('cloud', 12)} <span id="upd-chip-text">Verificando…</span></span>
-          </div>
-          <div class="pers-note" id="upd-state">${icon('info', 12)}<span id="upd-state-text">Consultando a versão instalada…</span></div>
-          <div id="upd-bar" style="height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px;display:none">
-            <div id="upd-fill" style="height:100%;width:0%;background:var(--accent);transition:width .25s"></div>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-            <button class="btn btn-soft" type="button" id="upd-check">${icon('refresh', 15)} Verificar agora</button>
-            <button class="btn btn-primary" type="button" id="upd-apply" style="display:none">${icon('download', 15)} Atualizar agora</button>
-            <button class="btn btn-soft" type="button" id="upd-save-url" style="display:none">${icon('save', 15)} Salvar endereço</button>
-          </div>
-          <label class="row-toggle" for="set-upd-auto" style="margin-top:12px">
-            <span class="rt-text grow"><span class="rt-title">Manter atualizado automaticamente</span><span class="rt-sub">Confere em segundo plano no máximo a cada 3 horas e baixa só o que mudou</span></span>
-            <span class="switch"><input id="set-upd-auto" type="checkbox" checked><span class="switch-track"></span></span>
-          </label>
-          <details style="margin-top:10px">
-            <summary style="cursor:pointer;color:var(--text-2);font-size:12.5px">Endereço do manifesto de atualizações (GitHub ou servidor próprio)</summary>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-              <input class="input" id="upd-url" type="text" spellcheck="false" autocomplete="off" placeholder="https://raw.githubusercontent.com/USUARIO/REPO/main/update/manifest.json" style="flex:1;min-width:240px">
-              <button class="btn btn-soft" type="button" id="upd-save-url2">${icon('save', 15)} Salvar</button>
-            </div>
-          </details>
-          <p class="pers-note" style="margin-top:10px">${icon('shieldCheck', 12)}<span>Cada arquivo é conferido por SHA-256 antes de substituir o atual; se algo falhar, a versão anterior é restaurada sozinha. Nenhum executável é baixado.</span></p>
-        </section>
-`;
   const licCard = `
         <section class="card settings-card">
           <div class="settings-card-head">
@@ -175,7 +135,6 @@ export function renderSettings(root) {
         </section>
 
         ${licCard}
-        ${updateCard}
       </div>
     </div>`;
 
@@ -293,145 +252,10 @@ export function renderSettings(root) {
     }
   });
 
-  // ---------------------------------------------------------- atualizações
-  const updState = root.querySelector('#upd-state');
-  const updStateText = root.querySelector('#upd-state-text');
-  const updChipText = root.querySelector('#upd-chip-text');
-  const updBar = root.querySelector('#upd-bar');
-  const updFill = root.querySelector('#upd-fill');
-  const btnCheck = root.querySelector('#upd-check');
-  const btnApply = root.querySelector('#upd-apply');
-  const btnSave = root.querySelector('#upd-save-url');
-  const btnSave2 = root.querySelector('#upd-save-url2');
-  const inpAuto = root.querySelector('#set-upd-auto');
-  const inpUrl = root.querySelector('#upd-url');
-  let updData = null;
-
-  const renderUpdate = (d) => {
-    if (!d || !d.ok) return;
-    updData = d;
-    const state = d.state || 'idle';
-    const busy = state === 'checking' || state === 'updating';
-    if (inpAuto) inpAuto.checked = d.auto !== false;
-    if (inpUrl && document.activeElement !== inpUrl && !inpUrl.dataset.dirty) inpUrl.value = d.manifest_url || '';
-    if (btnCheck) btnCheck.disabled = busy;
-    if (btnApply) btnApply.style.display = (d.available && !busy) ? '' : 'none';
-    if (btnApply) { btnApply.disabled = busy; btnApply.innerHTML = `${icon('download', 15)} Atualizar agora`; }
-    if (btnSave) btnSave.style.display = d.configured ? 'none' : '';
-    if (btnSave2) btnSave2.style.display = d.configured ? 'none' : '';
-    if (btnCheck) btnCheck.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${icon('refresh', 15)} ${state === 'checking' ? 'Verificando…' : 'Verificar agora'}</span>`;
-    if (updChipText) updChipText.textContent = `v${d.installed_version || d.app_version || '—'}`;
-    if (updBar && updFill) {
-      const showBar = state === 'updating' || state === 'checking';
-      updBar.style.display = showBar ? '' : 'none';
-      updFill.style.width = `${Math.max(2, Math.min(100, Number(d.progress) || 0))}%`;
-    }
-    if (updStateText) {
-      let msg = '';
-      if (state === 'checking') msg = d.message || 'Procurando atualizações…';
-      else if (state === 'updating') msg = d.message || `Atualizando… ${Number(d.progress) || 0}%`;
-      else if (state === 'done' && d.applied) msg = d.message || 'Atualizado. Recarregando a interface…';
-      else if (state === 'error') msg = d.error || d.message || 'Não foi possível verificar agora.';
-      else if (!d.configured) msg = 'Configure o endereço do manifesto abaixo para ativar a atualização automática.';
-      else if (d.available) msg = `Atualização ${d.version} disponível (${d.changes} arquivo${d.changes === 1 ? '' : 's'}, ${fmtMb(d.bytes)}).${d.notes ? ' ' + d.notes : ''}`;
-      else if (d.last_check) msg = `Interface atualizada (${d.installed_version || d.version}). Última verificação: ${formatDateBR(d.last_check) || d.last_check}.`;
-      else msg = 'Tudo certo por aqui. Use “Verificar agora” para procurar novidades.';
-      updStateText.textContent = msg;
-    }
-    if (state === 'checking' || state === 'updating') {
-      if (!updateTimer) {
-        updateTimer = window.setInterval(() => { pollUpdate(); }, 650);
-      }
-    } else if (updateTimer) {
-      clearInterval(updateTimer);
-      updateTimer = 0;
-    }
-    if (state === 'done' && d.applied && !updateReloading) {
-      updateReloading = true;
-      setTimeout(() => { try { location.reload(); } catch (err) { /* ok */ } }, 850);
-    }
-  };
-
-  async function pollUpdate() {
-    try {
-      const res = await call('update.status');
-      if (res && res.ok) renderUpdate(res);
-    } catch (err) { /* silencioso */ }
-  }
-
-  async function checkUpdate(showToast = true) {
-    if (btnCheck) btnCheck.disabled = true;
-    if (updStateText) updStateText.textContent = 'Procurando atualizações…';
-    if (updBar && updFill) { updBar.style.display = ''; updFill.style.width = '6%'; }
-    try {
-      const res = await call('update.check', {});
-      renderUpdate(res);
-      if (!res || !res.ok) throw new Error((res && res.error) || 'Não foi possível verificar as atualizações.');
-      if (showToast) {
-        if (res.state === 'error') toast(res.error || 'Não foi possível verificar as atualizações.', 'err');
-        else if (res.available) toast(`Atualização ${res.version} disponível.`, 'info', 'download');
-        else toast('Você já está na versão mais recente da interface.', 'ok', 'checkCircle');
-      }
-    } catch (err) {
-      if (updBar) updBar.style.display = 'none';
-      if (updStateText) updStateText.textContent = err.message || 'Não foi possível verificar as atualizações.';
-      if (showToast) toast(err.message || 'Não foi possível verificar as atualizações.', 'err');
-    }
-  }
-
-  if (btnCheck) btnCheck.addEventListener('click', () => { sfx.click(); checkUpdate(true); });
-  if (btnApply) btnApply.addEventListener('click', async () => {
-    sfx.click();
-    if (btnApply) btnApply.disabled = true;
-    try {
-      const res = await call('update.apply', {});
-      if (!res || !res.ok) throw new Error((res && res.error) || 'Não foi possível iniciar a atualização.');
-      renderUpdate(res);
-    } catch (err) {
-      sfx.error();
-      toast(err.message || 'Não foi possível iniciar a atualização.', 'err');
-    }
-  });
-  if (inpAuto) inpAuto.addEventListener('change', async () => {
-    const on = inpAuto.checked;
-    sfx.toggle(on);
-    try {
-      const res = await call('update.settings', { auto: on });
-      if (!res || !res.ok) throw new Error((res && res.error) || 'Não foi possível salvar a preferência.');
-      renderUpdate(res);
-    } catch (err) {
-      inpAuto.checked = !on;
-      sfx.error();
-      toast(err.message || 'Não foi possível salvar a preferência.', 'err');
-    }
-  });
-  if (inpUrl) inpUrl.addEventListener('input', () => { inpUrl.dataset.dirty = '1'; });
-  const saveUrl = async () => {
-    const url = inpUrl ? inpUrl.value.trim() : '';
-    try {
-      const res = await call('update.settings', { manifest_url: url });
-      if (!res || !res.ok) throw new Error((res && res.error) || 'Não foi possível salvar o endereço.');
-      if (inpUrl) { inpUrl.value = res.manifest_url || ''; delete inpUrl.dataset.dirty; }
-      renderUpdate(res);
-      toast(res.manifest_url ? 'Endereço salvo. Verificando atualizações…' : 'Atualização automática desativada.', 'ok', 'save');
-      if (res.manifest_url) checkUpdate(false);
-    } catch (err) {
-      sfx.error();
-      toast(err.message || 'Não foi possível salvar o endereço.', 'err');
-    }
-  };
-  if (btnSave) btnSave.addEventListener('click', saveUrl);
-  if (btnSave2) btnSave2.addEventListener('click', saveUrl);
-
-  call('update.status').then((res) => {
-    if (res && res.ok) renderUpdate(res);
-  }).catch(() => {});
+  // As atualizações da interface continuam sendo verificadas e aplicadas em
+  // segundo plano pelo aplicativo; o cartão de atualizações não aparece no painel.
 }
 
 export function destroySettings() {
-  if (updateTimer) {
-    clearInterval(updateTimer);
-    updateTimer = 0;
-  }
-  updateReloading = false;
+  // Nada para limpar: a verificação de atualizações roda no processo principal.
 }
